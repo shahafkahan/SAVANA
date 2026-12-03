@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>קרב רחוב: מושיקו נגד סוואנה</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body class="flex flex-col items-center p-2 sm:p-4">
+
+  <!-- GENTLE PORTRAIT ROTATE-TO-LANDSCAPE NOTICE (NON-BLOCKING) -->
+  <div id="rotateNotice" class="notice-hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md px-3.5 py-2.5 rounded-2xl bg-slate-950/85 backdrop-blur-md border border-amber-400/45 shadow-2xl flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center shrink-0 text-amber-300">
+        <svg class="rotate-phone-icon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect>
+          <line x1="11" y1="18.5" x2="13" y2="18.5"></line>
+        </svg>
+      </div>
+      <span class="text-xs sm:text-sm font-bold text-slate-100 leading-snug">
+        לחוויית משחק נוחה יותר, מומלץ לסובב את הטלפון לרוחב
+      </span>
+    </div>
+    <button id="btnDismissRotate" type="button" aria-label="סגור התראה" class="w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-black flex items-center justify-center shrink-0 transition">
+      ✕
+    </button>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="w-full max-w-5xl flex items-center justify-between gap-2 mb-3">
+    <div class="flex items-center gap-2">
+      <span class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-xs sm:text-sm">ARCADE 1v1</span>
+      <h1 class="text-base sm:text-xl font-black tracking-tight text-white">מושיקו נגד סוואנה</h1>
+    </div>
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btnToggleTouch" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-sky-300 transition">
+        📱 פקדי מגע
+      </button>
+      <button id="btnMute" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-amber-300 transition">
+        🔊 סאונד
+      </button>
+      <button id="btnMenuTop" class="hidden px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-400/50 text-xs sm:text-sm font-bold text-white transition">
+        תפריט
+      </button>
+    </div>
+  </header>
+
+  <!-- MENU / CHARACTER SELECT SCREEN -->
+  <main id="menuScreen" class="w-full max-w-5xl flex flex-col items-center gap-4 pb-6">
+    <div class="text-center mt-1">
+      <h2 class="arcade-title text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-300 via-orange-400 to-red-500">
+        קרב רחוב: מושיקו נגד סוואנה
+      </h2>
+      <p class="text-slate-300 text-sm sm:text-base mt-1.5">בחרו מצב משחק ודמויות והיכנסו לזירת החניון!</p>
+    </div>
+
+    <!-- MODE & DIFFICULTY -->
+    <div class="w-full bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-center gap-3">
+      <div class="flex items-center gap-2">
+        <button id="modeCpu" class="arcade-btn px-4 py-2 rounded-xl font-black text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-slate-950 border border-sky-200">
+          🤖 שחקן נגד מחשב
+        </button>
+        <button id="modePvp" class="arcade-btn px-4 py-2 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+          👥 2 שחקנים (מקלדת)
+        </button>
+      </div>
+      <div id="difficultyWrap" class="flex items-center gap-1.5 bg-slate-950/60 p-1 rounded-xl border border-slate-700">
+        <span class="text-xs text-slate-400 px-2 font-bold">רמת קושי:</span>
+        <button data-diff="easy" class="diff-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">קל</button>
+        <button data-diff="medium" class="diff-btn px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">בינוני</button>
+        <button data-diff="hard" class="diff-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">קשה</button>
+      </div>
+    </div>
+
+    <!-- CHARACTER SELECT CARDS -->
+    <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- P1 SELECT -->
+      <div class="bg-slate-900/85 border-2 border-sky-500/50 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sky-400 font-black text-lg">שחקן 1 (P1)</span>
+          <span id="p1CharName" class="text-amber-300 font-black text-lg">מושיקו</span>
+        </div>
+        <div class="w-full h-44 sm:h-48 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
+          <canvas id="previewP1" width="340" height="190" class="w-full h-full object-contain"></canvas>
+        </div>
+        <p id="p1CharDesc" class="text-xs sm:text-sm text-slate-300 min-h-[2.5rem]">
+          שיער קצוץ, משקפי שמש ושרשרת זהב מנצנצת. נלחם עם מגב ומזמן מכונת שטיפה חצי-ממונעת בספיישל!
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button data-player="1" data-char="moshiko" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-sky-500 text-slate-950 border border-sky-200">
+            🕶️ מושיקו
+          </button>
+          <button data-player="1" data-char="savana" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+            🚐 סוואנה
+          </button>
+          <button data-player="1" data-char="meni" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+            📖 מני
+          </button>
+          <button data-player="1" data-char="kobi" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+            ✨ קובי
+          </button>
+        </div>
+      </div>
+
+      <!-- P2 SELECT -->
+      <div class="bg-slate-900/85 border-2 border-rose-500/50 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span id="p2Label" class="text-rose-400 font-black text-lg">מחשב (CPU)</span>
+          <span id="p2CharName" class="text-amber-300 font-black text-lg">סוואנה</span>
+        </div>
+        <div class="w-full h-44 sm:h-48 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
+          <canvas id="previewP2" width="340" height="190" class="w-full h-full object-contain"></canvas>
+        </div>
+        <p id="p2CharDesc" class="text-xs sm:text-sm text-slate-300 min-h-[2.5rem]">
+          שברולט סוואנה אפורה מטאלית עם פגוש ברזל, מעיכה הידראולית ומהלך טורבו סוואנה עם צופר ועשן צמיגים!
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button data-player="2" data-char="moshiko" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+            🕶️ מושיקו
+          </button>
+          <button data-player="2" data-char="savana" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-rose-500 text-white border border-rose-200">
+            🚐 סוואנה
+          </button>
+          <button data-player="2" data-char="meni" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+            📖 מני
+          </button>
+          <button data-player="2" data-char="kobi" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
+            ✨ קובי
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- START BUTTON -->
+    <button id="btnStartMatch" class="arcade-btn w-full sm:w-auto px-12 py-4 rounded-2xl bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 border-2 border-amber-200 text-slate-950 font-black text-xl sm:text-2xl tracking-wide">
+      ⚔️ התחל קרב!
+    </button>
+  </main>
+
+  <!-- GAME SCREEN -->
+  <section id="gameScreen" class="hidden w-full max-w-5xl flex flex-col items-center">
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- TOP HUD OVERLAY -->
+      <div class="absolute top-0 left-0 right-0 p-2 sm:p-3 pointer-events-none flex items-start justify-between gap-2" dir="ltr">
+        <!-- P1 HUD (Left side of screen) -->
+        <div class="w-[41%] flex flex-col gap-1">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black drop-shadow">
+            <span id="hudP1Name" class="text-sky-300">מושיקו</span>
+            <div id="hudP1Rounds" class="flex gap-1">
+              <span class="w-3 h-3 rounded-full border border-amber-300 bg-slate-900/80"></span>
+              <span class="w-3 h-3 rounded-full border border-amber-300 bg-slate-900/80"></span>
+            </div>
+          </div>
+          <div class="w-full h-4 sm:h-5 bg-slate-950/85 rounded-full border-2 border-slate-400/70 overflow-hidden p-0.5">
+            <div id="hudP1Hp" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-400 transition-all duration-75" style="width:100%"></div>
+          </div>
+          <div class="w-[75%] h-2.5 bg-slate-950/85 rounded-full border border-sky-400/60 overflow-hidden">
+            <div id="hudP1Sp" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-75" style="width:0%"></div>
+          </div>
+          <div id="hudP1Combo" class="hidden text-amber-300 font-black text-xs sm:text-base drop-shadow"></div>
+        </div>
+
+        <!-- TIMER -->
+        <div class="flex flex-col items-center">
+          <div id="hudTimer" class="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-xl bg-slate-950/90 border-2 border-amber-400 text-amber-300 font-black text-lg sm:text-2xl leading-none shadow-lg">
+            99
+          </div>
+          <span id="hudRoundText" class="text-[10px] sm:text-xs font-bold text-slate-200 mt-0.5 drop-shadow">סיבוב 1</span>
+        </div>
+
+        <!-- P2 HUD (Right side of screen) -->
+        <div class="w-[41%] flex flex-col gap-1 items-end">
+          <div class="w-full flex items-center justify-between text-xs sm:text-sm font-black drop-shadow">
+            <div id="hudP2Rounds" class="flex gap-1">
+              <span class="w-3 h-3 rounded-full border border-amber-300 bg-slate-900/80"></span>
+              <span class="w-3 h-3 rounded-full border border-amber-300 bg-slate-900/80"></span>
+            </div>
+            <span id="hudP2Name" class="text-rose-300">סוואנה</span>
+          </div>
+          <div class="w-full h-4 sm:h-5 bg-slate-950/85 rounded-full border-2 border-slate-400/70 overflow-hidden p-0.5 flex justify-end">
+            <div id="hudP2Hp" class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-lime-400 transition-all duration-75" style="width:100%"></div>
+          </div>
+          <div class="w-[75%] h-2.5 bg-slate-950/85 rounded-full border border-rose-400/60 overflow-hidden flex justify-end">
+            <div id="hudP2Sp" class="h-full bg-gradient-to-l from-sky-400 to-amber-300 transition-all duration-75" style="width:0%"></div>
+          </div>
+          <div id="hudP2Combo" class="hidden text-amber-300 font-black text-xs sm:text-base drop-shadow"></div>
+        </div>
+      </div>
+
+      <!-- CENTER ANNOUNCEMENT BANNER -->
+      <div id="announcementBox" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+        <div id="announcementText" class="arcade-title px-6 py-3 rounded-2xl bg-slate-950/75 border-2 border-amber-400 text-3xl sm:text-5xl font-black text-amber-300 text-center">
+          סיבוב 1
+        </div>
+      </div>
+
+      <!-- MATCH OVERLAY -->
+      <div id="matchOverOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center gap-4 z-30 p-4">
+        <div id="winnerTitle" class="arcade-title text-3xl sm:text-5xl font-black text-amber-300 text-center">מושיקו ניצח!</div>
+        <div id="winnerSub" class="text-slate-200 text-sm sm:text-base font-bold text-center">אלוף החניון הבלתי מעורער</div>
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+          <button id="btnRematch" class="arcade-btn px-6 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 border border-amber-200 text-slate-950 font-black text-base">
+            🔄 קרב חוזר
+          </button>
+          <button id="btnBackMenu" class="arcade-btn px-6 py-3 rounded-2xl bg-slate-800 border border-slate-500 text-white font-black text-base">
+            🏠 בחירת דמויות
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ON-SCREEN TOUCH CONTROLS (MOBILE PORTRAIT & LANDSCAPE) -->
+    <div id="touchControls" class="hidden w-full max-w-5xl mt-3 flex items-end justify-between gap-2 px-1 select-none" dir="ltr">
+      <!-- Left Side: Jump/Block + Slideable Left/Right D-Pad -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex items-center gap-2">
+          <button data-key="KeyW" class="touch-btn w-14 h-12 sm:w-16 sm:h-14 rounded-2xl bg-slate-800/90 border-2 border-slate-400 text-xl font-black text-white">▲</button>
+          <button data-key="KeyS" class="touch-btn w-14 h-12 sm:w-16 sm:h-14 rounded-2xl bg-slate-800/90 border-2 border-sky-400 text-xs font-black text-sky-300 leading-tight">🛡️<br>הגנה</button>
+        </div>
+        <div id="dpadSlideZone" class="dpad-slide-zone flex items-center gap-2 bg-slate-900/60 p-1.5 rounded-2xl border border-slate-700">
+          <button data-key="KeyA" class="touch-btn w-16 h-14 sm:w-18 sm:h-16 rounded-2xl bg-slate-800/95 border-2 border-slate-400 text-2xl font-black text-white">◀</button>
+          <button data-key="KeyD" class="touch-btn w-16 h-14 sm:w-18 sm:h-16 rounded-2xl bg-slate-800/95 border-2 border-slate-400 text-2xl font-black text-white">▶</button>
+        </div>
+      </div>
+
+      <!-- Right Side: Arcade Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button data-key="KeyF" class="touch-btn w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 text-slate-950 font-black text-xs leading-tight">מכה<br>קלה</button>
+        <div class="flex flex-col gap-2">
+          <button id="touchSpecialBtn" data-key="KeyH" class="touch-btn w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-cyan-200 text-slate-950 font-black text-xs leading-tight">⚡<br>ספיישל</button>
+          <button data-key="KeyG" class="touch-btn w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-b from-orange-500 to-red-600 border-2 border-orange-200 text-white font-black text-xs leading-tight">מכה<br>כבדה</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP KEYBOARD LEGEND -->
+    <div id="desktopControlsBar" class="hidden md:flex w-full max-w-5xl mt-3 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-2.5 flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+      <div><strong class="text-sky-400">שחקן 1:</strong> תנועה A/D | קפיצה W | הגנה S | קלה F | כבדה G | ספיישל H</div>
+      <div><strong class="text-rose-400">שחקן 2:</strong> חצים ←/→ | קפיצה ↑ | הגנה ↓ | קלה J/1 | כבדה K/2 | ספיישל L/3</div>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
