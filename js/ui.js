@@ -1,6 +1,7 @@
 import { CHAR_INFO, state } from './constants.js';
 import { sound } from './sound.js';
 import { drawFighter } from './renderer.js';
+import { isCharUnlocked } from './score.js';
 
 let announcementTimeout = null;
 
@@ -32,6 +33,11 @@ export const el = {
   hudP2Rounds: document.getElementById('hudP2Rounds'),
   hudP1Combo: document.getElementById('hudP1Combo'),
   hudP2Combo: document.getElementById('hudP2Combo'),
+  hudP1Score: document.getElementById('hudP1Score'),
+  hudP2Score: document.getElementById('hudP2Score'),
+  menuHighScore: document.getElementById('menuHighScore'),
+  menuTotalScore: document.getElementById('menuTotalScore'),
+  menuTotalWins: document.getElementById('menuTotalWins'),
   hudTimer: document.getElementById('hudTimer'),
   hudRoundText: document.getElementById('hudRoundText'),
   announcementBox: document.getElementById('announcementBox'),
@@ -70,6 +76,8 @@ export function updateHUD() {
   el.hudP2Hp.style.width = `${p2.hp}%`;
   el.hudP1Sp.style.width = `${p1.special}%`;
   el.hudP2Sp.style.width = `${p2.special}%`;
+  el.hudP1Score.textContent = state.p1Score.toLocaleString();
+  el.hudP2Score.textContent = state.p2Score.toLocaleString();
   el.hudTimer.textContent = String(Math.ceil(state.timer)).padStart(2, '0');
   el.hudRoundText.textContent = `סיבוב ${state.round}`;
 
@@ -109,7 +117,22 @@ export function renderPortraits() {
   drawFighter(c2, dummy2, true);
 }
 
+function isLockedForPlayer(playerNum, charKey) {
+  if (playerNum === 1) return !isCharUnlocked(charKey);
+  return state.mode === 'pvp' && !isCharUnlocked(charKey);
+}
+
+export function refreshScoreUI() {
+  const stats = state.scoreStats || { highScore: 0, totalScore: 0, wins: 0 };
+  el.menuHighScore.textContent = stats.highScore.toLocaleString();
+  el.menuTotalScore.textContent = stats.totalScore.toLocaleString();
+  el.menuTotalWins.textContent = stats.wins.toLocaleString();
+}
+
 export function refreshMenuUI() {
+  if (!isCharUnlocked(state.p1Char)) state.p1Char = 'moshiko';
+  if (state.mode === 'pvp' && !isCharUnlocked(state.p2Char)) state.p2Char = 'moshiko';
+
   el.p1CharName.textContent = CHAR_INFO[state.p1Char].name;
   el.p1CharDesc.textContent = CHAR_INFO[state.p1Char].desc;
   el.p2CharName.textContent = CHAR_INFO[state.p2Char].name;
@@ -120,12 +143,22 @@ export function refreshMenuUI() {
   document.querySelectorAll('.char-btn').forEach((btn) => {
     const pl = Number(btn.dataset.player);
     const ch = btn.dataset.char;
-    const selected = (pl === 1 && state.p1Char === ch) || (pl === 2 && state.p2Char === ch);
-    btn.className = `char-btn arcade-btn py-2.5 rounded-xl font-black text-sm border ${
-      selected
-        ? (pl === 1 ? 'bg-sky-500 text-slate-950 border-sky-200' : 'bg-rose-500 text-white border-rose-200')
-        : 'bg-slate-800 text-slate-200 border-slate-600'
-    }`;
+    const info = CHAR_INFO[ch];
+    const locked = isLockedForPlayer(pl, ch);
+    const selected = !locked && ((pl === 1 && state.p1Char === ch) || (pl === 2 && state.p2Char === ch));
+
+    btn.disabled = locked;
+    if (locked) {
+      btn.innerHTML = `🔒 ${info.name}<span class="block text-[10px] font-bold text-amber-300/90">${info.unlockScore.toLocaleString()} נק'</span>`;
+      btn.className = 'char-btn py-2 rounded-xl font-black text-sm border bg-slate-900/70 text-slate-400 border-slate-700 opacity-60 cursor-not-allowed leading-tight';
+    } else {
+      btn.textContent = `${info.icon} ${info.name}`;
+      btn.className = `char-btn arcade-btn py-2.5 rounded-xl font-black text-sm border ${
+        selected
+          ? (pl === 1 ? 'bg-sky-500 text-slate-950 border-sky-200' : 'bg-rose-500 text-white border-rose-200')
+          : 'bg-slate-800 text-slate-200 border-slate-600'
+      }`;
+    }
   });
 }
 
@@ -163,9 +196,16 @@ export function initUI({ onStartMatch }) {
 
   document.querySelectorAll('.char-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      sound.init(); sound.uiClick();
-      if (btn.dataset.player === '1') state.p1Char = btn.dataset.char;
-      else state.p2Char = btn.dataset.char;
+      sound.init();
+      const pl = Number(btn.dataset.player);
+      const ch = btn.dataset.char;
+      if (isLockedForPlayer(pl, ch)) {
+        sound.block();
+        return;
+      }
+      sound.uiClick();
+      if (pl === 1) state.p1Char = ch;
+      else state.p2Char = ch;
       refreshMenuUI();
     });
   });
@@ -180,6 +220,8 @@ export function initUI({ onStartMatch }) {
     el.gameScreen.classList.add('hidden');
     el.btnMenuTop.classList.add('hidden');
     el.menuScreen.classList.remove('hidden');
+    refreshMenuUI();
+    refreshScoreUI();
   };
   el.btnBackMenu.addEventListener('click', goToMenu);
   el.btnMenuTop.addEventListener('click', goToMenu);

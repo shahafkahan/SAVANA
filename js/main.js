@@ -2,9 +2,10 @@ import { STAGE_W, STAGE_H, state } from './constants.js';
 import { sound } from './sound.js';
 import { Fighter } from './fighter.js';
 import { updateParticles, drawParticles } from './particles.js';
-import { drawArena, drawFighter } from './renderer.js';
+import { drawArena, drawFighter, drawMatchIntro } from './renderer.js';
 import { initInput, getP1Input, getP2Input } from './input.js';
-import { el, resizeCanvas, showAnnouncement, updateHUD, renderPortraits, refreshMenuUI, initUI } from './ui.js';
+import { el, resizeCanvas, showAnnouncement, updateHUD, renderPortraits, refreshMenuUI, refreshScoreUI, initUI } from './ui.js';
+import { loadScoreStats, awardRoundWinPoints, commitMatchScore, isCharUnlocked } from './score.js';
 
 const ctx = el.canvas.getContext('2d');
 
@@ -32,18 +33,34 @@ function startRound() {
 }
 
 function startMatch() {
+  if (!isCharUnlocked(state.p1Char)) state.p1Char = 'moshiko';
+  if (state.mode === 'pvp' && !isCharUnlocked(state.p2Char)) state.p2Char = 'moshiko';
   sound.init();
   sound.uiClick();
   state.screen = 'game';
   state.round = 1;
   state.p1Wins = 0;
   state.p2Wins = 0;
+  state.p1Score = 0;
+  state.p2Score = 0;
+  state.p1 = new Fighter(1, state.p1Char, 230, 1);
+  state.p2 = new Fighter(2, state.p2Char, STAGE_W - 230, -1);
+  el.hudP1Name.textContent = state.p1.name;
+  el.hudP2Name.textContent = state.p2.name;
+  state.timer = 99;
+  state.timerAcc = 0;
+  state.particles = [];
+  state.skidMarks = [];
+  state.phase = 'matchIntro';
+  state.introFrame = 0;
   document.body.classList.add('in-game');
   el.menuScreen.classList.add('hidden');
   el.gameScreen.classList.remove('hidden');
   el.btnMenuTop.classList.remove('hidden');
+  el.matchOverOverlay.classList.add('hidden');
   resizeCanvas();
-  startRound();
+  updateHUD();
+  sound.roundBeep(false);
 }
 
 function endRound(winnerId, reason) {
@@ -55,15 +72,19 @@ function endRound(winnerId, reason) {
 
   if (winnerId === 1) state.p1Wins++;
   else if (winnerId === 2) state.p2Wins++;
+  awardRoundWinPoints(winnerId, state.timer);
   updateHUD();
 
   setTimeout(() => {
     if (state.screen !== 'game') return;
     if (state.p1Wins >= 2 || state.p2Wins >= 2) {
       state.phase = 'matchOver';
-      const champ = state.p1Wins >= 2 ? state.p1 : state.p2;
+      const matchWinnerId = state.p1Wins >= 2 ? 1 : 2;
+      const champ = matchWinnerId === 1 ? state.p1 : state.p2;
+      const { isNewHighScore, matchScore, stats } = commitMatchScore(matchWinnerId);
+      refreshScoreUI();
       el.winnerTitle.textContent = `${champ.name} ניצח!`;
-      el.winnerSub.textContent = `תוצאה סופית: ${state.p1Wins} - ${state.p2Wins}`;
+      el.winnerSub.textContent = `תוצאה: ${state.p1Wins} - ${state.p2Wins} | ניקוד: ${matchScore.toLocaleString()}${isNewHighScore ? ' 🏆 שיא חדש!' : ` (שיא: ${stats.highScore.toLocaleString()})`}`;
       el.matchOverOverlay.classList.remove('hidden');
     } else {
       state.round++;
@@ -94,7 +115,16 @@ function gameLoop() {
   if (state.hitstop > 0) {
     state.hitstop--;
   } else {
-    if (state.phase === 'fighting') {
+    if (state.phase === 'matchIntro') {
+      state.introFrame++;
+      p1.animTick++;
+      p2.animTick++;
+      if (state.introFrame === 68) sound.roundBeep(false);
+      else if (state.introFrame === 132) sound.roundBeep(true);
+      else if (state.introFrame >= 165) {
+        startRound();
+      }
+    } else if (state.phase === 'fighting') {
       const p1In = getP1Input();
       const p2In = getP2Input();
       p1.update(p1In, p2);
@@ -135,19 +165,30 @@ function gameLoop() {
     if (state.shake < 0.5) state.shake = 0;
   }
 
-  drawArena(ctx);
-  drawFighter(ctx, p1);
-  drawFighter(ctx, p2);
-
-  drawParticles(ctx);
+  if (state.phase === 'matchIntro') {
+    drawMatchIntro(ctx, p1, p2, state.introFrame);
+  } else {
+    drawArena(ctx);
+    drawFighter(ctx, p1);
+    drawFighter(ctx, p2);
+    drawParticles(ctx);
+  }
   ctx.restore();
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+function boot() {
+  state.scoreStats = loadScoreStats();
   initInput();
   initUI({ onStartMatch: startMatch });
   refreshMenuUI();
+  refreshScoreUI();
   renderPortraits();
   resizeCanvas();
   gameLoop();
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}

@@ -1,6 +1,7 @@
 import { STAGE_W, GROUND_Y, GRAVITY, CHAR_INFO, state } from './constants.js';
 import { sound } from './sound.js';
 import { spawnParticles } from './particles.js';
+import { awardHitPoints } from './score.js';
 
 export class Fighter {
   constructor(id, charType, x, facing) {
@@ -239,6 +240,8 @@ export function applyHit(attacker, defender, atk) {
     state.shake = atk.kind === 'light' ? 5 : 11;
     spawnParticles(hitX, hitY, attacker.type === 'moshiko' ? 'water' : 'spark', atk.kind === 'light' ? 8 : 16);
   }
+
+  awardHitPoints(attacker, atk.kind, blocked);
 
   if (defender.hp <= 0 && state.onEndRound) {
     state.onEndRound(attacker.id, 'K.O.!');

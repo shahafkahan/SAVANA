@@ -1,4 +1,21 @@
-import { STAGE_W, STAGE_H, GROUND_Y, state } from './constants.js';
+import { STAGE_W, STAGE_H, GROUND_Y, CHAR_INFO, state } from './constants.js';
+
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r = 0) {
+    const rad = Math.min(Number(r) || 0, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+    this.moveTo(x + rad, y);
+    this.lineTo(x + w - rad, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + rad);
+    this.lineTo(x + w, y + h - rad);
+    this.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    this.lineTo(x + rad, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - rad);
+    this.lineTo(x, y + rad);
+    this.quadraticCurveTo(x, y, x + rad, y);
+    this.closePath();
+    return this;
+  };
+}
 
 export function drawArena(c) {
   const sky = c.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -875,7 +892,7 @@ export function drawSavana(c, f, isPreview = false) {
 
 
 // =========================================================================
-// ARCADE MARTIAL ARTS FIGHTER: מני (MENI) - Blue/Gold Kung Fu + Kippah + Tanakh
+// ARCADE FIGHTER: מני (MENI) - Yellow Minions Pajamas + French Beard + Kippah + Tanakh
 // =========================================================================
 export function drawMeni(c, f, isPreview = false) {
   const t = isPreview ? state.bgTime : f.animTick;
@@ -901,36 +918,47 @@ export function drawMeni(c, f, isPreview = false) {
 
   if (f.hitstun > 0 && t % 4 < 2) c.filter = 'brightness(1.65)';
 
-  // Helper: Kung Fu pants & black/gold martial arts shoes
-  const drawKungFuLeg = (hipX, hipY, kneeX, kneeY, footX, footY, isBack) => {
+  // Helper: Yellow Minions pajama pants & blue/yellow slippers
+  const drawPajamaLeg = (hipX, hipY, kneeX, kneeY, footX, footY, isBack) => {
     const pantGrad = c.createLinearGradient(hipX - 10, hipY, footX + 10, footY);
     if (isBack) {
-      pantGrad.addColorStop(0, '#1e3a8a');
-      pantGrad.addColorStop(1, '#172554');
+      pantGrad.addColorStop(0, '#ca8a04');
+      pantGrad.addColorStop(1, '#a16207');
     } else {
-      pantGrad.addColorStop(0, '#2563eb');
-      pantGrad.addColorStop(0.55, '#1d4ed8');
-      pantGrad.addColorStop(1, '#1e3a8a');
+      pantGrad.addColorStop(0, '#fde047');
+      pantGrad.addColorStop(0.55, '#facc15');
+      pantGrad.addColorStop(1, '#eab308');
     }
     c.lineCap = 'round';
     c.lineJoin = 'round';
     c.strokeStyle = pantGrad;
-    c.lineWidth = 18.5;
+    c.lineWidth = 19;
     c.beginPath();
     c.moveTo(hipX, hipY);
     c.lineTo(kneeX, kneeY);
     c.stroke();
 
-    c.lineWidth = 15;
+    c.lineWidth = 16;
     c.beginPath();
     c.moveTo(kneeX, kneeY);
     c.lineTo(footX, footY - 8);
     c.stroke();
 
-    // Black & gold kung-fu shoe
+    // Cute Minion-blue pajama print accents on pant leg
+    c.fillStyle = isBack ? 'rgba(30, 64, 175, 0.55)' : 'rgba(37, 99, 235, 0.75)';
+    c.beginPath();
+    c.arc((hipX + kneeX) * 0.5, (hipY + kneeY) * 0.5, 3, 0, Math.PI * 2);
+    c.arc((kneeX + footX) * 0.5, (kneeY + footY - 8) * 0.5, 2.8, 0, Math.PI * 2);
+    c.fill();
+
+    // Pajama pant cuff trim
+    c.fillStyle = '#ffffff';
+    c.fillRect(footX - 8, footY - 11, 16, 2.5);
+
+    // Cozy blue & yellow slipper/sneaker
     c.save();
     c.translate(footX, footY);
-    c.fillStyle = '#090d16';
+    c.fillStyle = isBack ? '#1e40af' : '#2563eb';
     c.beginPath();
     c.moveTo(-10, -10);
     c.lineTo(5, -10);
@@ -938,10 +966,9 @@ export function drawMeni(c, f, isPreview = false) {
     c.lineTo(-10, -2);
     c.closePath();
     c.fill();
-    // Gold stripe + sole
-    c.fillStyle = '#eab308';
+    c.fillStyle = '#fde047';
     c.fillRect(-3, -7, 10, 2.5);
-    c.fillStyle = '#ca8a04';
+    c.fillStyle = '#0f172a';
     c.fillRect(-10, -2, 30, 2.5);
     c.restore();
   };
@@ -953,13 +980,13 @@ export function drawMeni(c, f, isPreview = false) {
   const hipY = -58 + bob;
 
   // Back leg
-  drawKungFuLeg(-6, hipY, backFootX + 5, -29 + bob * 0.5, backFootX, backFootY, true);
+  drawPajamaLeg(-6, hipY, backFootX + 5, -29 + bob * 0.5, backFootX, backFootY, true);
 
-  // Back arm (raised Kung Fu guard palm)
+  // Back arm (yellow pajama sleeve)
   c.save();
   c.translate(-4, -104 + bob);
   c.rotate(lean);
-  c.fillStyle = '#1e40af';
+  c.fillStyle = '#eab308';
   c.beginPath();
   c.roundRect(-14, -2, 16, 12, 5);
   c.fill();
@@ -978,71 +1005,86 @@ export function drawMeni(c, f, isPreview = false) {
   c.restore();
 
   // Front leg
-  drawKungFuLeg(6, hipY, frontFootX + 4, -28 + bob * 0.5, frontFootX, frontFootY, false);
+  drawPajamaLeg(6, hipY, frontFootX + 4, -28 + bob * 0.5, frontFootX, frontFootY, false);
 
-  // Torso, Sash, Tunic, Head & Front Arm with Tanakh
+  // Torso (Yellow Minions Pajama Top), Head & Front Arm with Tanakh
   c.save();
   c.translate(0, hipY);
   c.rotate(lean);
 
-  // Tunic lower flap with gold trim
-  const tunicGrad = c.createLinearGradient(-22, -58, 22, 14);
-  tunicGrad.addColorStop(0, '#3b82f6');
-  tunicGrad.addColorStop(0.5, '#1d4ed8');
-  tunicGrad.addColorStop(1, '#1e3a8a');
-  c.fillStyle = tunicGrad;
+  // Yellow Minions Pajama Shirt
+  const pajamaGrad = c.createLinearGradient(-22, -58, 22, 8);
+  pajamaGrad.addColorStop(0, '#fef08a');
+  pajamaGrad.addColorStop(0.45, '#facc15');
+  pajamaGrad.addColorStop(1, '#eab308');
+  c.fillStyle = pajamaGrad;
   c.beginPath();
-  c.moveTo(-16, 12);
-  c.lineTo(-20, -44);
+  c.moveTo(-16.5, 4);
+  c.lineTo(-20.5, -44);
   c.quadraticCurveTo(-19, -57, -7, -58);
   c.lineTo(10, -58);
-  c.quadraticCurveTo(22, -55, 20, -40);
-  c.lineTo(16, 14);
+  c.quadraticCurveTo(22, -55, 20.5, -40);
+  c.lineTo(16.5, 5);
   c.closePath();
   c.fill();
-
-  // Gold tunic trim
-  c.strokeStyle = '#facc15';
-  c.lineWidth = 2;
-  c.beginPath();
-  c.moveTo(-16, 12);
-  c.lineTo(16, 14);
-  c.moveTo(-7, -58);
-  c.lineTo(10, -58);
+  c.strokeStyle = '#ca8a04';
+  c.lineWidth = 1.6;
   c.stroke();
 
-  // Gold frog-button clasps down the center
-  c.fillStyle = '#fde047';
-  for (let by = -49; by <= -11; by += 9) {
-    c.fillRect(-1, by, 9, 2.2);
+  // White pajama collar & bottom piping
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(-16, 3.5);
+  c.lineTo(16, 4.5);
+  c.moveTo(-8, -56);
+  c.quadraticCurveTo(2, -48, 12, -55);
+  c.stroke();
+
+  // Pajama buttons down the front
+  c.fillStyle = '#2563eb';
+  for (let by = -45; by <= -6; by += 11) {
     c.beginPath();
-    c.arc(8, by + 1.1, 1.5, 0, Math.PI * 2);
+    c.arc(2, by, 1.7, 0, Math.PI * 2);
     c.fill();
   }
 
-  // Stylized Golden Dragon Embroidery on chest
-  c.strokeStyle = '#facc15';
-  c.lineWidth = 2.2;
+  // Cute Minion Character Print on Chest
+  c.save();
+  c.translate(10, -28);
+  // Minion yellow body
+  c.fillStyle = '#fde047';
+  c.strokeStyle = '#713f12';
+  c.lineWidth = 1.2;
   c.beginPath();
-  c.moveTo(4, -44);
-  c.bezierCurveTo(15, -40, 12, -30, 4, -26);
-  c.bezierCurveTo(-2, -22, 13, -15, 7, -10);
+  c.roundRect(-6, -10, 12, 18, 6);
+  c.fill();
   c.stroke();
-  c.fillStyle = '#ef4444';
+  // Minion blue overalls
+  c.fillStyle = '#2563eb';
   c.beginPath();
-  c.arc(5, -44, 2, 0, Math.PI * 2);
+  c.roundRect(-6, 0, 12, 8, 3);
   c.fill();
+  // Minion goggle strap & silver goggle
+  c.fillStyle = '#0f172a';
+  c.fillRect(-6, -6, 12, 2.5);
+  c.fillStyle = '#cbd5e1';
+  c.beginPath();
+  c.arc(0, -4.8, 3.8, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.arc(0, -4.8, 2.4, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#451a03';
+  c.beginPath();
+  c.arc(0.4, -4.8, 1.1, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
 
-  // Black martial arts waist sash + hanging ends
-  c.fillStyle = '#090d16';
-  c.fillRect(-17, -6, 34, 7);
-  c.beginPath();
-  c.moveTo(4, 0);
-  c.lineTo(11, 20);
-  c.lineTo(5, 21);
-  c.lineTo(0, 1);
-  c.closePath();
-  c.fill();
+  // Blue pajama drawstring waist
+  c.fillStyle = '#2563eb';
+  c.fillRect(-16, -2, 32, 4);
 
   // Neck
   c.fillStyle = '#e5b283';
@@ -1075,7 +1117,7 @@ export function drawMeni(c, f, isPreview = false) {
   c.ellipse(-10, 0, 3.2, 5, -0.1, 0, Math.PI * 2);
   c.fill();
 
-  // Focused martial arts eyes & brows
+  // Focused eyes & brows
   c.fillStyle = '#1c1917';
   c.fillRect(4, -4.5, 4.5, 2.5);
   c.strokeStyle = '#1c1917';
@@ -1085,26 +1127,39 @@ export function drawMeni(c, f, isPreview = false) {
   c.lineTo(10.5, -5.5);
   c.stroke();
 
-  // Small chin goatee
-  c.fillStyle = 'rgba(28, 25, 23, 0.7)';
+  // Longer French Beard / Goatee (זקן צרפתי קצת יותר ארוך)
+  c.fillStyle = '#1c1917';
+  // Mustache + side framing
   c.beginPath();
-  c.ellipse(10, 12.5, 3.5, 2, 0, 0, Math.PI * 2);
+  c.moveTo(6.5, 5.2);
+  c.quadraticCurveTo(11, 4.6, 14.2, 6);
+  c.lineTo(14, 7.6);
+  c.quadraticCurveTo(10.5, 6.4, 6.5, 7);
+  c.closePath();
+  c.fill();
+  // Extended pointed chin beard
+  c.beginPath();
+  c.moveTo(5.8, 9.5);
+  c.quadraticCurveTo(10.5, 9.2, 13.8, 10.2);
+  c.lineTo(12.2, 18.2);
+  c.quadraticCurveTo(9.8, 19.8, 7.2, 17.5);
+  c.closePath();
   c.fill();
 
   // Mouth
   if (f.attack || f.hitstun > 0) {
     c.fillStyle = '#450a0a';
     c.beginPath();
-    c.ellipse(10, 7.5, 3.4, 2.2, 0, 0, Math.PI * 2);
+    c.ellipse(10, 7.8, 3.2, 2, 0, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = '#ffffff';
-    c.fillRect(8, 6.2, 4, 1.3);
+    c.fillRect(8.2, 6.6, 3.6, 1.2);
   } else {
     c.strokeStyle = '#7c2d12';
-    c.lineWidth = 1.6;
+    c.lineWidth = 1.5;
     c.beginPath();
-    c.moveTo(6.5, 7.5);
-    c.lineTo(13, 7.2);
+    c.moveTo(7, 7.8);
+    c.lineTo(12.8, 7.5);
     c.stroke();
   }
 
@@ -1151,12 +1206,12 @@ export function drawMeni(c, f, isPreview = false) {
   c.translate(-2, -46);
   c.rotate(swingAngle);
 
-  // Blue sleeve with gold cuff
-  c.fillStyle = '#1d4ed8';
+  // Yellow pajama sleeve with white cuff
+  c.fillStyle = '#facc15';
   c.beginPath();
   c.roundRect(-7, -7, 19, 15, 5);
   c.fill();
-  c.fillStyle = '#facc15';
+  c.fillStyle = '#ffffff';
   c.fillRect(9, -7, 3, 15);
 
   // Forearm
@@ -1543,4 +1598,139 @@ const FIGHTER_RENDERERS = {
 export function drawFighter(c, f, isPreview = false) {
   const fn = FIGHTER_RENDERERS[f.type] || drawMoshiko;
   fn(c, f, isPreview);
+}
+
+
+// =========================================================================
+// ARCADE MATCH INTRO (2.75s CHARACTER SHOWCASE & NAME BANNER)
+// =========================================================================
+export function drawMatchIntro(c, p1, p2, frame) {
+  const isP1Focus = frame < 68;
+  const isP2Focus = frame >= 68 && frame < 132;
+  const isVs = frame >= 132;
+
+  // Smooth camera zoom & pan toward focused fighter
+  let zoom = 1;
+  let camX = STAGE_W * 0.5;
+  let camY = STAGE_H * 0.5;
+
+  if (isP1Focus) {
+    const ease = Math.min(1, frame / 14);
+    zoom = 1 + 0.18 * ease;
+    camX = STAGE_W * 0.5 + (p1.x - STAGE_W * 0.5 + 80) * 0.55 * ease;
+    camY = STAGE_H * 0.5 + 24 * ease;
+  } else if (isP2Focus) {
+    const localF = frame - 68;
+    const ease = Math.min(1, localF / 14);
+    zoom = 1.18;
+    const prevX = STAGE_W * 0.5 + (p1.x - STAGE_W * 0.5 + 80) * 0.55;
+    const nextX = STAGE_W * 0.5 + (p2.x - STAGE_W * 0.5 - 80) * 0.55;
+    camX = prevX + (nextX - prevX) * ease;
+    camY = STAGE_H * 0.5 + 24;
+  } else {
+    const localF = frame - 132;
+    const ease = Math.min(1, localF / 10);
+    zoom = 1.18 - 0.18 * ease;
+    const prevX = STAGE_W * 0.5 + (p2.x - STAGE_W * 0.5 - 80) * 0.55;
+    camX = prevX + (STAGE_W * 0.5 - prevX) * ease;
+    camY = STAGE_H * 0.5 + 24 * (1 - ease);
+  }
+
+  c.save();
+  c.translate(STAGE_W * 0.5, STAGE_H * 0.5);
+  c.scale(zoom, zoom);
+  c.translate(-camX, -camY);
+
+  drawArena(c);
+  drawFighter(c, p1);
+  drawFighter(c, p2);
+
+  // Spotlight & Scanline on focused fighter
+  if (!isVs) {
+    const target = isP1Focus ? p1 : p2;
+    const localF = isP1Focus ? frame : frame - 68;
+    const accent = isP1Focus ? '56, 189, 248' : '244, 63, 94';
+
+    // Dim arena outside spotlight
+    c.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    c.fillRect(0, 0, STAGE_W, STAGE_H);
+
+    // Spotlight cone
+    const spotGrad = c.createRadialGradient(target.x, GROUND_Y - 75, 20, target.x, GROUND_Y - 75, 175);
+    spotGrad.addColorStop(0, `rgba(${accent}, 0.28)`);
+    spotGrad.addColorStop(0.6, `rgba(${accent}, 0.08)`);
+    spotGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+    c.fillStyle = spotGrad;
+    c.beginPath();
+    c.arc(target.x, GROUND_Y - 75, 175, 0, Math.PI * 2);
+    c.fill();
+
+    // Redraw focused fighter brightly on top of dim layer
+    drawFighter(c, target);
+
+    // Sweeping horizontal scanner beam
+    const scanY = GROUND_Y - 145 + ((localF * 4.5) % 150);
+    c.strokeStyle = `rgba(${accent}, 0.85)`;
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(target.x - 75, scanY);
+    c.lineTo(target.x + 75, scanY);
+    c.stroke();
+  }
+
+  c.restore();
+
+  // Screen-space Nameplate / VS Banner
+  c.save();
+  if (!isVs) {
+    const target = isP1Focus ? p1 : p2;
+    const info = CHAR_INFO[target.type];
+    const roleLabel = isP1Focus ? 'שחקן 1' : (state.mode === 'cpu' ? 'מחשב (CPU)' : 'שחקן 2');
+    const accentHex = isP1Focus ? '#38bdf8' : '#fb7185';
+    const boxW = 340;
+    const boxH = 82;
+    const boxX = isP1Focus ? 60 : STAGE_W - boxW - 60;
+    const boxY = STAGE_H - 118;
+
+    c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    c.strokeStyle = accentHex;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.roundRect(boxX, boxY, boxW, boxH, 16);
+    c.fill();
+    c.stroke();
+
+    c.textAlign = 'center';
+    c.fillStyle = accentHex;
+    c.font = '700 15px Rubik, sans-serif';
+    c.fillText(roleLabel, boxX + boxW * 0.5, boxY + 26);
+
+    c.fillStyle = '#fde047';
+    c.font = '900 32px Rubik, sans-serif';
+    c.fillText(`${info.icon} ${target.name}`, boxX + boxW * 0.5, boxY + 64);
+  } else {
+    const p1Info = CHAR_INFO[p1.type];
+    const p2Info = CHAR_INFO[p2.type];
+
+    c.fillStyle = 'rgba(15, 23, 42, 0.84)';
+    c.strokeStyle = '#facc15';
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.roundRect(STAGE_W * 0.5 - 260, STAGE_H * 0.5 - 52, 520, 104, 20);
+    c.fill();
+    c.stroke();
+
+    c.textAlign = 'center';
+    c.fillStyle = '#facc15';
+    c.font = '900 40px Rubik, sans-serif';
+    c.fillText('VS', STAGE_W * 0.5, STAGE_H * 0.5 + 14);
+
+    c.font = '900 26px Rubik, sans-serif';
+    c.fillStyle = '#38bdf8';
+    c.fillText(`${p1Info.icon} ${p1.name}`, STAGE_W * 0.5 - 145, STAGE_H * 0.5 + 10);
+
+    c.fillStyle = '#fb7185';
+    c.fillText(`${p2Info.icon} ${p2.name}`, STAGE_W * 0.5 + 145, STAGE_H * 0.5 + 10);
+  }
+  c.restore();
 }

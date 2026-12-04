@@ -76,6 +76,13 @@
       </div>
     </div>
 
+    <!-- SCOREBOARD (COOKIE PERSISTED) -->
+    <div id="scoreBoardBar" class="w-full bg-slate-900/80 border border-amber-500/35 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-black">
+      <span class="text-amber-300">🏆 שיא: <span id="menuHighScore">0</span></span>
+      <span class="text-sky-300">⭐ סה"כ נקודות: <span id="menuTotalScore">0</span></span>
+      <span class="text-emerald-300">🥇 ניצחונות: <span id="menuTotalWins">0</span></span>
+    </div>
+
     <!-- CHARACTER SELECT CARDS -->
     <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- P1 SELECT -->
@@ -163,7 +170,10 @@
           <div class="w-[75%] h-2.5 bg-slate-950/85 rounded-full border border-sky-400/60 overflow-hidden">
             <div id="hudP1Sp" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-75" style="width:0%"></div>
           </div>
-          <div id="hudP1Combo" class="hidden text-amber-300 font-black text-xs sm:text-base drop-shadow"></div>
+          <div class="flex items-center gap-2 text-[11px] sm:text-xs font-black drop-shadow">
+            <span class="text-amber-300">ניקוד: <span id="hudP1Score">0</span></span>
+            <span id="hudP1Combo" class="hidden text-sky-300"></span>
+          </div>
         </div>
 
         <!-- TIMER -->
@@ -189,7 +199,10 @@
           <div class="w-[75%] h-2.5 bg-slate-950/85 rounded-full border border-rose-400/60 overflow-hidden flex justify-end">
             <div id="hudP2Sp" class="h-full bg-gradient-to-l from-sky-400 to-amber-300 transition-all duration-75" style="width:0%"></div>
           </div>
-          <div id="hudP2Combo" class="hidden text-amber-300 font-black text-xs sm:text-base drop-shadow"></div>
+          <div class="flex items-center gap-2 text-[11px] sm:text-xs font-black drop-shadow">
+            <span id="hudP2Combo" class="hidden text-rose-300"></span>
+            <span class="text-amber-300">ניקוד: <span id="hudP2Score">0</span></span>
+          </div>
         </div>
       </div>
 

@@ -6,6 +6,8 @@ export const GRAVITY = 0.72;
 export const CHAR_INFO = {
   moshiko: {
     name: 'מושיקו',
+    icon: '🕶️',
+    unlockScore: 0,
     desc: 'שיער קצוץ, משקפי שמש ושרשרת זהב מנצנצת. נלחם עם מגב ומזמן מכונת שטיפה חצי-ממונעת בספיישל!',
     speed: 5.4,
     jump: -15.2,
@@ -14,6 +16,8 @@ export const CHAR_INFO = {
   },
   savana: {
     name: 'סוואנה',
+    icon: '🚐',
+    unlockScore: 10000,
     desc: 'שברולט סוואנה אפורה מטאלית עם פגוש ברזל, מעיכה הידראולית ומהלך טורבו סוואנה עם צופר ועשן צמיגים!',
     speed: 4.8,
     jump: -13.4,
@@ -22,7 +26,9 @@ export const CHAR_INFO = {
   },
   meni: {
     name: 'מני',
-    desc: 'לוחם קונג-פו עם חליפה כחולה וזהב, כיפה וספר תנך ביד. בספיישל הוא רץ ומזנק עליך בקפיצת ארקייד!',
+    icon: '📖',
+    unlockScore: 30000,
+    desc: 'לובש פיג\'מת מיניונים צהובה עם כיפה, זקן צרפתי וספר תנ"ך ביד. בספיישל הוא רץ ומזנק עליך בקפיצת ארקייד!',
     speed: 5.8,
     jump: -15.6,
     w: 66,
@@ -30,6 +36,8 @@ export const CHAR_INFO = {
   },
   kobi: {
     name: 'קובי',
+    icon: '✨',
+    unlockScore: 20000,
     desc: 'לוחם דתי קירח ושחום עם כיפה, חולצה לבנה וציציות. מכות כבדות ומכת מחץ בספיישל!',
     speed: 5.1,
     jump: -14.6,
@@ -47,7 +55,11 @@ export const state = {
   round: 1,
   p1Wins: 0,
   p2Wins: 0,
+  p1Score: 0,
+  p2Score: 0,
+  scoreStats: { highScore: 0, totalScore: 0, wins: 0 },
   phase: 'intro',
+  introFrame: 0,
   timer: 99,
   timerAcc: 0,
   hitstop: 0,
