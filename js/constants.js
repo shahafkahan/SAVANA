@@ -15,10 +15,10 @@ export const CHAR_INFO = {
     h: 134
   },
   savana: {
-    name: 'סוואנה',
+    name: 'הסוואנה',
     icon: '🚐',
     unlockScore: 10000,
-    desc: 'שברולט סוואנה אפורה מטאלית עם פגוש ברזל, מעיכה הידראולית ומהלך טורבו סוואנה עם צופר ועשן צמיגים!',
+    desc: 'הסוואנה — שברולט אפורה מטאלית עם פגוש ברזל, מעיכה הידראולית ומהלך טורבו של הסוואנה עם צופר ועשן צמיגים!',
     speed: 4.8,
     jump: -13.4,
     w: 174,
@@ -60,6 +60,7 @@ export const state = {
   scoreStats: { highScore: 0, totalScore: 0, wins: 0 },
   phase: 'intro',
   introFrame: 0,
+  isPortraitLocked: false,
   timer: 99,
   timerAcc: 0,
   hitstop: 0,
@@ -67,6 +68,7 @@ export const state = {
   shake: 0,
   particles: [],
   skidMarks: [],
+  callouts: [],
   keys: {},
   justPressed: {},
   p1: null,

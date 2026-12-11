@@ -2,6 +2,7 @@ import { CHAR_INFO, state } from './constants.js';
 import { sound } from './sound.js';
 import { drawFighter } from './renderer.js';
 import { isCharUnlocked } from './score.js';
+import { clearTouchInputs } from './input.js';
 
 let announcementTimeout = null;
 
@@ -29,6 +30,8 @@ export const el = {
   hudP2Hp: document.getElementById('hudP2Hp'),
   hudP1Sp: document.getElementById('hudP1Sp'),
   hudP2Sp: document.getElementById('hudP2Sp'),
+  hudP1Stamina: document.getElementById('hudP1Stamina'),
+  hudP2Stamina: document.getElementById('hudP2Stamina'),
   hudP1Rounds: document.getElementById('hudP1Rounds'),
   hudP2Rounds: document.getElementById('hudP2Rounds'),
   hudP1Combo: document.getElementById('hudP1Combo'),
@@ -76,6 +79,10 @@ export function updateHUD() {
   el.hudP2Hp.style.width = `${p2.hp}%`;
   el.hudP1Sp.style.width = `${p1.special}%`;
   el.hudP2Sp.style.width = `${p2.special}%`;
+  el.hudP1Stamina.style.width = `${p1.stamina}%`;
+  el.hudP2Stamina.style.width = `${p2.stamina}%`;
+  el.hudP1Stamina.className = `h-full transition-all duration-75 ${p1.exhausted ? 'bg-rose-500 animate-pulse' : (p1.stamina < 30 ? 'bg-amber-400' : 'bg-emerald-400')}`;
+  el.hudP2Stamina.className = `h-full transition-all duration-75 ${p2.exhausted ? 'bg-rose-500 animate-pulse' : (p2.stamina < 30 ? 'bg-amber-400' : 'bg-emerald-400')}`;
   el.hudP1Score.textContent = state.p1Score.toLocaleString();
   el.hudP2Score.textContent = state.p2Score.toLocaleString();
   el.hudTimer.textContent = String(Math.ceil(state.timer)).padStart(2, '0');
@@ -163,8 +170,15 @@ export function refreshMenuUI() {
 }
 
 export function initUI({ onStartMatch }) {
-  window.addEventListener('resize', resizeCanvas);
-  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+  const handleResize = () => {
+    resizeCanvas();
+    if (state.screen === 'game') window.scrollTo(0, 0);
+  };
+  window.addEventListener('resize', handleResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleResize);
+  }
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 150));
 
   el.modeCpu.addEventListener('click', () => {
     sound.init(); sound.uiClick();
@@ -211,53 +225,78 @@ export function initUI({ onStartMatch }) {
   });
 
   el.btnStartMatch.addEventListener('click', onStartMatch);
-  el.btnRematch.addEventListener('click', onStartMatch);
 
   const goToMenu = () => {
     sound.uiClick();
+    clearTouchInputs();
     state.screen = 'menu';
+    state.phase = 'menu';
+    document.documentElement.classList.remove('in-game-lock');
     document.body.classList.remove('in-game');
+    el.announcementBox.classList.add('hidden');
+    el.matchOverOverlay.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
     el.btnMenuTop.classList.add('hidden');
     el.menuScreen.classList.remove('hidden');
     refreshMenuUI();
     refreshScoreUI();
   };
-  el.btnBackMenu.addEventListener('click', goToMenu);
-  el.btnMenuTop.addEventListener('click', goToMenu);
 
-  el.btnToggleTouch.addEventListener('click', () => {
+  // Reliable tap binding that fires immediately on touch (even during multi-touch) as well as mouse/keyboard click
+  const bindTap = (btn, handler) => {
+    let lastTouchTime = 0;
+    btn.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') {
+        e.preventDefault();
+        lastTouchTime = Date.now();
+        handler(e);
+      }
+    });
+    btn.addEventListener('click', (e) => {
+      if (Date.now() - lastTouchTime < 450) return;
+      handler(e);
+    });
+  };
+
+  bindTap(el.btnRematch, onStartMatch);
+  bindTap(el.btnBackMenu, goToMenu);
+  bindTap(el.btnMenuTop, goToMenu);
+
+  bindTap(el.btnToggleTouch, () => {
     sound.init(); sound.uiClick();
     el.touchControls.classList.toggle('hidden');
   });
 
-  el.btnMute.addEventListener('click', () => {
+  bindTap(el.btnMute, () => {
     sound.init();
     sound.muted = !sound.muted;
     el.btnMute.textContent = sound.muted ? '🔇 מושתק' : '🔊 סאונד';
   });
 
-  // Mobile Touch Detection & Gentle Rotate-to-Landscape Notice
+  // Mobile Touch Detection & Landscape-Only Enforcement
   const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
   if (isTouch) el.touchControls.classList.remove('hidden');
 
-  const rotateNotice = document.getElementById('rotateNotice');
-  const btnDismissRotate = document.getElementById('btnDismissRotate');
-  let rotateDismissed = false;
+  const rotateOverlay = document.getElementById('rotateOverlay');
 
-  const updateRotateNotice = () => {
+  const updateLandscapeLock = () => {
     const isPortrait = window.innerHeight > window.innerWidth;
-    const isMobileWidth = window.innerWidth <= 900 || isTouch;
-    if (!isPortrait) rotateDismissed = false;
-    const shouldShow = isPortrait && isMobileWidth && !rotateDismissed;
-    rotateNotice.classList.toggle('notice-hidden', !shouldShow);
+    const isMobileDevice = isTouch || window.innerWidth <= 767;
+    const shouldLock = isPortrait && isMobileDevice;
+
+    state.isPortraitLocked = shouldLock;
+    rotateOverlay.classList.toggle('rotate-overlay-hidden', !shouldLock);
+    document.documentElement.classList.toggle('portrait-locked', shouldLock);
+    document.body.classList.toggle('portrait-locked', shouldLock);
+
+    if (shouldLock) {
+      clearTouchInputs();
+    } else {
+      setTimeout(resizeCanvas, 80);
+    }
   };
 
-  btnDismissRotate.addEventListener('click', () => {
-    rotateDismissed = true;
-    rotateNotice.classList.add('notice-hidden');
-  });
-  window.addEventListener('resize', updateRotateNotice);
-  window.addEventListener('orientationchange', () => setTimeout(updateRotateNotice, 150));
-  updateRotateNotice();
+  window.addEventListener('resize', updateLandscapeLock);
+  window.addEventListener('orientationchange', () => setTimeout(updateLandscapeLock, 120));
+  updateLandscapeLock();
 }

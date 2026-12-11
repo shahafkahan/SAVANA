@@ -56,6 +56,9 @@ class SoundEngine {
   hitLight() { this.tone(240, 70, 0.1, 'square', 0.15); this.noise(0.08, 0.12, 900); }
   hitHeavy() { this.tone(150, 42, 0.2, 'sawtooth', 0.22); this.noise(0.16, 0.2, 400); }
   block() { this.tone(680, 320, 0.08, 'triangle', 0.13); }
+  parry() { this.tone(920, 1480, 0.14, 'triangle', 0.18); this.tone(1320, 1760, 0.12, 'sine', 0.12); }
+  guardBreak() { this.tone(180, 55, 0.28, 'sawtooth', 0.22); this.noise(0.22, 0.2, 320); }
+  clash() { this.tone(760, 1180, 0.12, 'square', 0.16); this.noise(0.1, 0.15, 1600); }
   splash() { this.noise(0.18, 0.14, 1400); this.tone(480, 260, 0.14, 'sine', 0.08); }
   scrubber() { this.tone(110, 145, 0.55, 'sawtooth', 0.13); this.noise(0.5, 0.09, 1100); }
   v8Rev() {

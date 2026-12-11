@@ -9,6 +9,7 @@
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
   overscroll-behavior: none;
   touch-action: manipulation;
   background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 75%);
@@ -24,6 +25,33 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+button {
+  touch-action: manipulation;
+}
+
+header,
+header button {
+  touch-action: manipulation !important;
+}
+
+/* Strict viewport lock during gameplay or portrait lock so tapping never scrolls or shrinks */
+html.in-game-lock,
+body.in-game,
+html.portrait-locked,
+body.portrait-locked {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+body.in-game {
+  padding: 0 !important;
+}
+
 .arcade-title {
   text-shadow: 0 4px 0 #7c2d12, 0 8px 24px rgba(249, 115, 22, 0.55);
 }
@@ -36,6 +64,16 @@ body {
 .arcade-btn:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+#gameScreen,
+.canvas-wrapper,
+#gameCanvas,
+#touchControls,
+.touch-btn,
+.dpad-slide-zone {
+  touch-action: none !important;
+  overscroll-behavior: none;
 }
 
 .canvas-wrapper {
@@ -54,11 +92,9 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
 }
 
 .touch-btn {
-  touch-action: none;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transition: transform 0.05s ease, filter 0.05s ease;
 }
@@ -70,24 +106,76 @@ body {
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }
 
-.dpad-slide-zone {
-  touch-action: none;
-}
-
-/* Mobile Landscape Fullscreen Arena + Translucent Corner Controls */
-@media (max-height: 540px) and (orientation: landscape) {
-  body.in-game {
-    padding: 0 !important;
-    overflow: hidden;
+/* Mobile Landscape Layout (Menu + Fullscreen Arena) */
+@media (max-height: 560px) and (orientation: landscape) {
+  body {
+    padding: 4px max(10px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
+
+  header {
+    margin-bottom: 4px !important;
+  }
+
+  /* Compact Landscape Menu (fits inside 390px height without scrolling) */
+  #menuScreen {
+    gap: 5px !important;
+    padding-bottom: 2px !important;
+  }
+  #menuScreen > div:first-child {
+    display: none;
+  }
+  #menuScreen > div:nth-child(2) {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  #modeCpu, #modePvp {
+    padding: 4px 10px;
+    font-size: 0.74rem;
+  }
+  #scoreBoardBar {
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    gap: 12px;
+  }
+  #charCardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #charCardsGrid > div {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  #charCardsGrid .preview-box {
+    height: 68px !important;
+  }
+  #charCardsGrid .char-desc {
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
+    min-height: 0 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #charCardsGrid .char-btn {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 0.7rem !important;
+  }
+  #btnStartMatch {
+    width: auto;
+    padding: 6px 28px;
+    font-size: 0.95rem;
+  }
+
+  /* Fullscreen Arena + Translucent Corner Controls */
   body.in-game header {
     position: fixed;
-    top: 6px;
-    left: 10px;
-    right: 10px;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
     width: auto;
     max-width: none;
-    z-index: 40;
+    z-index: 45;
     margin: 0;
     pointer-events: none;
   }
@@ -97,22 +185,39 @@ body {
   body.in-game header > div:last-child {
     pointer-events: auto;
     margin-right: auto;
-    opacity: 0.8;
+    opacity: 0.92;
+  }
+  body.in-game header > div:last-child button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
   }
   body.in-game #gameScreen {
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     padding: 0;
   }
   body.in-game .canvas-wrapper {
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     aspect-ratio: auto;
     border-radius: 0;
     border: none;
     box-shadow: none;
+  }
+  body.in-game .canvas-wrapper > .absolute.top-0 {
+    padding-top: 46px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  body.in-game #hudP1Hp,
+  body.in-game #hudP2Hp {
+    height: 100%;
+  }
+  body.in-game .canvas-wrapper .h-4 {
+    height: 0.8rem;
   }
   body.in-game #touchControls:not(.hidden) {
     position: fixed;
@@ -125,12 +230,9 @@ body {
     margin-top: 0;
     pointer-events: none;
   }
-  body.in-game .canvas-wrapper > .absolute.top-0 {
-    padding-top: 42px;
-  }
   body.in-game #touchControls > div {
     pointer-events: auto;
-    opacity: 0.78;
+    opacity: 0.82;
   }
   body.in-game #desktopControlsBar {
     display: none;
@@ -156,12 +258,12 @@ body {
   animation: rotatePhoneHint 2.4s ease-in-out infinite;
 }
 
-#rotateNotice {
-  transition: opacity 0.28s ease, transform 0.28s ease;
+#rotateOverlay.rotate-overlay-hidden {
+  display: none;
 }
 
-#rotateNotice.notice-hidden {
-  opacity: 0;
-  transform: translate(-50%, 12px);
-  pointer-events: none;
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 767px) {
+  #rotateOverlay:not(.rotate-overlay-hidden) {
+    display: flex;
+  }
 }

@@ -17,6 +17,18 @@ export function spawnParticles(x, y, kind, count) {
   }
 }
 
+export function spawnCallout(x, y, text, color = '#fde047') {
+  state.callouts.push({
+    x,
+    y,
+    vy: -1.1,
+    text,
+    color,
+    life: 44,
+    maxLife: 44
+  });
+}
+
 export function updateParticles() {
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
@@ -30,6 +42,29 @@ export function updateParticles() {
   for (let i = state.skidMarks.length - 1; i >= 0; i--) {
     state.skidMarks[i].life--;
     if (state.skidMarks[i].life <= 0) state.skidMarks.splice(i, 1);
+  }
+  for (let i = state.callouts.length - 1; i >= 0; i--) {
+    const c = state.callouts[i];
+    c.y += c.vy;
+    c.vy *= 0.94;
+    c.life--;
+    if (c.life <= 0) state.callouts.splice(i, 1);
+  }
+}
+
+export function drawCallouts(c) {
+  for (const item of state.callouts) {
+    const alpha = Math.min(1, item.life / (item.maxLife * 0.45));
+    c.save();
+    c.globalAlpha = Math.max(0, alpha);
+    c.font = '900 20px Rubik, sans-serif';
+    c.textAlign = 'center';
+    c.lineWidth = 4;
+    c.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+    c.strokeText(item.text, item.x, item.y);
+    c.fillStyle = item.color;
+    c.fillText(item.text, item.x, item.y);
+    c.restore();
   }
 }
 

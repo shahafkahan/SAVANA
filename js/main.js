@@ -1,7 +1,7 @@
 import { STAGE_W, STAGE_H, state } from './constants.js';
 import { sound } from './sound.js';
 import { Fighter } from './fighter.js';
-import { updateParticles, drawParticles } from './particles.js';
+import { updateParticles, drawParticles, drawCallouts } from './particles.js';
 import { drawArena, drawFighter, drawMatchIntro } from './renderer.js';
 import { initInput, getP1Input, getP2Input } from './input.js';
 import { el, resizeCanvas, showAnnouncement, updateHUD, renderPortraits, refreshMenuUI, refreshScoreUI, initUI } from './ui.js';
@@ -18,6 +18,7 @@ function startRound() {
   state.timerAcc = 0;
   state.particles = [];
   state.skidMarks = [];
+  state.callouts = [];
   state.phase = 'intro';
   el.matchOverOverlay.classList.add('hidden');
   updateHUD();
@@ -51,9 +52,15 @@ function startMatch() {
   state.timerAcc = 0;
   state.particles = [];
   state.skidMarks = [];
+  state.callouts = [];
   state.phase = 'matchIntro';
   state.introFrame = 0;
+  document.documentElement.classList.add('in-game-lock');
   document.body.classList.add('in-game');
+  window.scrollTo(0, 0);
+  if (screen.orientation && typeof screen.orientation.lock === 'function') {
+    screen.orientation.lock('landscape').catch(() => {});
+  }
   el.menuScreen.classList.add('hidden');
   el.gameScreen.classList.remove('hidden');
   el.btnMenuTop.classList.remove('hidden');
@@ -97,6 +104,7 @@ state.onEndRound = endRound;
 
 function gameLoop() {
   requestAnimationFrame(gameLoop);
+  if (state.isPortraitLocked) return;
   state.bgTime++;
 
   if (state.screen === 'menu') {
@@ -172,6 +180,7 @@ function gameLoop() {
     drawFighter(ctx, p1);
     drawFighter(ctx, p2);
     drawParticles(ctx);
+    drawCallouts(ctx);
   }
   ctx.restore();
 }

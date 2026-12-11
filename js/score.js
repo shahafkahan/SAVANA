@@ -51,7 +51,7 @@ export function isCharUnlocked(charKey, totalScore = state.scoreStats?.totalScor
   return totalScore >= req;
 }
 
-export function awardHitPoints(attacker, atkKind, blocked) {
+export function awardHitPoints(attacker, atkKind, blocked, bonus = 0) {
   let pts = 0;
   if (blocked) {
     pts = 15;
@@ -60,8 +60,14 @@ export function awardHitPoints(attacker, atkKind, blocked) {
     const comboBonus = Math.max(0, attacker.combo - 1) * 25;
     pts = base + comboBonus;
   }
+  pts += bonus;
 
   if (attacker.id === 1) state.p1Score += pts;
+  else state.p2Score += pts;
+}
+
+export function awardBonusPoints(fighter, pts) {
+  if (fighter.id === 1) state.p1Score += pts;
   else state.p2Score += pts;
 }
 
