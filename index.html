@@ -74,27 +74,24 @@
       </div>
     </div>
 
-    <!-- SCOREBOARD (COOKIE PERSISTED) -->
+    <!-- COIN BANK & STATS (COOKIE PERSISTED) -->
     <div id="scoreBoardBar" class="w-full bg-slate-900/80 border border-amber-500/35 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-black">
-      <span class="text-amber-300">🏆 שיא: <span id="menuHighScore">0</span></span>
-      <span class="text-sky-300">⭐ סה"כ נקודות: <span id="menuTotalScore">0</span></span>
+      <span class="text-amber-300">💰 מטבעות: <span id="menuCoins">0</span></span>
+      <span class="text-sky-300">🏆 שיא בקרב: <span id="menuBestMatch">0</span></span>
       <span class="text-emerald-300">🥇 ניצחונות: <span id="menuTotalWins">0</span></span>
     </div>
 
     <!-- CHARACTER SELECT CARDS -->
     <div id="charCardsGrid" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       <!-- P1 SELECT -->
-      <div class="bg-slate-900/85 border-2 border-sky-500/50 rounded-2xl p-4 flex flex-col gap-3">
+      <div class="bg-slate-900/85 border-2 border-sky-500/50 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-sky-400 font-black text-lg">שחקן 1 (P1)</span>
-          <span id="p1CharName" class="text-amber-300 font-black text-lg">מושיקו</span>
+          <span class="text-sky-400 font-black text-base sm:text-lg">שחקן 1 (P1)</span>
+          <span id="p1CharName" class="text-amber-300 font-black text-base sm:text-lg">✅ מושיקו</span>
         </div>
-        <div class="preview-box w-full h-44 sm:h-48 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
+        <div class="preview-box w-full h-32 sm:h-40 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
           <canvas id="previewP1" width="340" height="190" class="w-full h-full object-contain"></canvas>
         </div>
-        <p id="p1CharDesc" class="char-desc text-xs sm:text-sm text-slate-300 min-h-[2.5rem]">
-          שיער קצוץ, משקפי שמש ושרשרת זהב מנצנצת. נלחם עם מגב ומזמן מכונת שטיפה חצי-ממונעת בספיישל!
-        </p>
         <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
           <button data-player="1" data-char="moshiko" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-sky-500 text-slate-950 border border-sky-200">
             🕶️ מושיקו
@@ -112,17 +109,14 @@
       </div>
 
       <!-- P2 SELECT -->
-      <div class="bg-slate-900/85 border-2 border-rose-500/50 rounded-2xl p-4 flex flex-col gap-3">
+      <div class="bg-slate-900/85 border-2 border-rose-500/50 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <span id="p2Label" class="text-rose-400 font-black text-lg">מחשב (CPU)</span>
-          <span id="p2CharName" class="text-amber-300 font-black text-lg">הסוואנה</span>
+          <span id="p2Label" class="text-rose-400 font-black text-base sm:text-lg">מחשב (CPU)</span>
+          <span id="p2CharName" class="text-amber-300 font-black text-base sm:text-lg">הסוואנה</span>
         </div>
-        <div class="preview-box w-full h-44 sm:h-48 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
+        <div class="preview-box w-full h-32 sm:h-40 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
           <canvas id="previewP2" width="340" height="190" class="w-full h-full object-contain"></canvas>
         </div>
-        <p id="p2CharDesc" class="char-desc text-xs sm:text-sm text-slate-300 min-h-[2.5rem]">
-          הסוואנה — שברולט אפורה מטאלית עם פגוש ברזל, מעיכה הידראולית ומהלך טורבו של הסוואנה עם צופר ועשן צמיגים!
-        </p>
         <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
           <button data-player="2" data-char="moshiko" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
             🕶️ מושיקו
@@ -135,6 +129,51 @@
           </button>
           <button data-player="2" data-char="kobi" class="char-btn arcade-btn py-2.5 rounded-xl font-black text-sm bg-slate-800 text-slate-200 border border-slate-600">
             ✨ קובי
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARACTER PREVIEW & SHOP POPUP MODAL -->
+    <div id="charPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div id="charPreviewDialog" class="w-full max-w-xl bg-slate-900 border-2 border-amber-400/60 rounded-2xl shadow-2xl p-3 sm:p-5 flex flex-col gap-3 max-h-[94dvh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-2">
+            <span id="modalPlayerTag" class="px-2 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-black text-xs">שחקן 1</span>
+            <h3 id="modalCharTitle" class="text-lg sm:text-2xl font-black text-amber-300">🕶️ מושיקו</h3>
+          </div>
+          <button id="btnClosePreview" type="button" aria-label="סגור" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black text-sm flex items-center justify-center transition">✕</button>
+        </div>
+
+        <div id="modalBodyGrid" class="grid grid-cols-1 gap-3 items-center">
+          <!-- Animated Move Showcase -->
+          <div class="relative modal-preview-box w-full h-44 sm:h-48 rounded-xl bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center">
+            <canvas id="previewModalCanvas" width="360" height="195" class="w-full h-full object-contain"></canvas>
+            <span id="modalMoveLabel" class="absolute top-2 right-2 px-2.5 py-0.5 rounded-lg bg-slate-950/85 border border-amber-400/45 text-xs font-black text-amber-200 pointer-events-none">תצוגת לוחם</span>
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-center gap-1.5">
+              <button type="button" data-modal-move="light" class="modal-move-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/50 text-xs font-black text-amber-300 transition">מכה קלה</button>
+              <button type="button" data-modal-move="heavy" class="modal-move-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-orange-500 hover:text-white border border-orange-400/50 text-xs font-black text-orange-300 transition">מכה כבדה</button>
+              <button type="button" data-modal-move="special" class="modal-move-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-sky-400 hover:text-slate-950 border border-sky-400/50 text-xs font-black text-sky-300 transition">⚡ ספיישל</button>
+            </div>
+          </div>
+
+          <!-- Strengths, Moves & Description -->
+          <div class="flex flex-col gap-2">
+            <div id="modalStatsRow" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs font-bold text-slate-200"></div>
+            <div id="modalMovesList" class="grid grid-cols-3 gap-1.5 text-[11px] font-bold"></div>
+            <p id="modalCharDesc" class="text-xs sm:text-sm text-slate-300 leading-snug"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-800">
+          <button id="btnModalCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm transition">
+            סגור
+          </button>
+          <button id="btnModalBuy" type="button" class="hidden arcade-btn flex-1 sm:flex-none px-5 py-2 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 border border-emerald-200">
+            🛒 קנה דמות
+          </button>
+          <button id="btnModalSelect" type="button" class="arcade-btn flex-1 sm:flex-none px-6 py-2 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-b from-sky-400 to-blue-600 text-slate-950 border border-sky-200">
+            ✅ בחר דמות
           </button>
         </div>
       </div>
@@ -172,7 +211,7 @@
             <div id="hudP1Stamina" class="h-full bg-emerald-400 transition-all duration-75" style="width:100%"></div>
           </div>
           <div class="flex items-center gap-2 text-[11px] sm:text-xs font-black drop-shadow">
-            <span class="text-amber-300">ניקוד: <span id="hudP1Score">0</span></span>
+            <span class="text-amber-300">💰 <span id="hudP1Score">0</span></span>
             <span id="hudP1Combo" class="hidden text-sky-300"></span>
           </div>
         </div>
@@ -205,7 +244,7 @@
           </div>
           <div class="flex items-center gap-2 text-[11px] sm:text-xs font-black drop-shadow">
             <span id="hudP2Combo" class="hidden text-rose-300"></span>
-            <span class="text-amber-300">ניקוד: <span id="hudP2Score">0</span></span>
+            <span class="text-amber-300">💰 <span id="hudP2Score">0</span></span>
           </div>
         </div>
       </div>

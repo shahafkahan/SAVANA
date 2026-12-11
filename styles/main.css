@@ -146,15 +146,19 @@ body.in-game {
     gap: 4px !important;
   }
   #charCardsGrid .preview-box {
-    height: 68px !important;
+    height: 92px !important;
   }
-  #charCardsGrid .char-desc {
-    font-size: 0.68rem !important;
-    line-height: 1.25 !important;
-    min-height: 0 !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  #charPreviewDialog {
+    max-width: 92vw !important;
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
+  #modalBodyGrid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+  .modal-preview-box {
+    height: 165px !important;
   }
   #charCardsGrid .char-btn {
     padding-top: 4px !important;

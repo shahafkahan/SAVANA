@@ -7,7 +7,13 @@ export const CHAR_INFO = {
   moshiko: {
     name: 'מושיקו',
     icon: '🕶️',
-    unlockScore: 0,
+    price: 0,
+    stats: { speed: 4, power: 3, range: 4 },
+    moves: {
+      light: 'מכת מגב מהירה',
+      heavy: 'הצלפת מים ודלי',
+      special: 'מכונת שטיפה חצי-ממונעת'
+    },
     desc: 'שיער קצוץ, משקפי שמש ושרשרת זהב מנצנצת. נלחם עם מגב ומזמן מכונת שטיפה חצי-ממונעת בספיישל!',
     speed: 5.4,
     jump: -15.2,
@@ -17,7 +23,13 @@ export const CHAR_INFO = {
   savana: {
     name: 'הסוואנה',
     icon: '🚐',
-    unlockScore: 10000,
+    price: 10000,
+    stats: { speed: 3, power: 5, range: 5 },
+    moves: {
+      light: 'נגיחת פגוש ברזל',
+      heavy: 'מעיכה הידראולית',
+      special: 'טורבו הסוואנה + צופר'
+    },
     desc: 'הסוואנה — שברולט אפורה מטאלית עם פגוש ברזל, מעיכה הידראולית ומהלך טורבו של הסוואנה עם צופר ועשן צמיגים!',
     speed: 4.8,
     jump: -13.4,
@@ -27,7 +39,13 @@ export const CHAR_INFO = {
   meni: {
     name: 'מני',
     icon: '📖',
-    unlockScore: 30000,
+    price: 30000,
+    stats: { speed: 5, power: 4, range: 4 },
+    moves: {
+      light: 'מכת ספר תנ"ך',
+      heavy: 'חבטת פיג\'מה כבדה',
+      special: 'ריצה וזינוק אווירי על היריב'
+    },
     desc: 'לובש פיג\'מת מיניונים צהובה עם כיפה, זקן צרפתי וספר תנ"ך ביד. בספיישל הוא רץ ומזנק עליך בקפיצת ארקייד!',
     speed: 5.8,
     jump: -15.6,
@@ -37,7 +55,13 @@ export const CHAR_INFO = {
   kobi: {
     name: 'קובי',
     icon: '✨',
-    unlockScore: 20000,
+    price: 20000,
+    stats: { speed: 4, power: 5, range: 3 },
+    moves: {
+      light: 'אגרוף בזק',
+      heavy: 'מכת כתף כבדה',
+      special: 'פריצת עוצמה זהובה'
+    },
     desc: 'לוחם דתי קירח ושחום עם כיפה, חולצה לבנה וציציות. מכות כבדות ומכת מחץ בספיישל!',
     speed: 5.1,
     jump: -14.6,
@@ -57,7 +81,7 @@ export const state = {
   p2Wins: 0,
   p1Score: 0,
   p2Score: 0,
-  scoreStats: { highScore: 0, totalScore: 0, wins: 0 },
+  scoreStats: { coins: 0, bestMatch: 0, wins: 0, ownedChars: ['moshiko'] },
   phase: 'intro',
   introFrame: 0,
   isPortraitLocked: false,

@@ -91,7 +91,7 @@ function endRound(winnerId, reason) {
       const { isNewHighScore, matchScore, stats } = commitMatchScore(matchWinnerId);
       refreshScoreUI();
       el.winnerTitle.textContent = `${champ.name} ניצח!`;
-      el.winnerSub.textContent = `תוצאה: ${state.p1Wins} - ${state.p2Wins} | ניקוד: ${matchScore.toLocaleString()}${isNewHighScore ? ' 🏆 שיא חדש!' : ` (שיא: ${stats.highScore.toLocaleString()})`}`;
+      el.winnerSub.textContent = `תוצאה: ${state.p1Wins} - ${state.p2Wins} | הרווחת: 💰 ${matchScore.toLocaleString()}${isNewHighScore ? ' 🏆 שיא חדש!' : ''}`;
       el.matchOverOverlay.classList.remove('hidden');
     } else {
       state.round++;

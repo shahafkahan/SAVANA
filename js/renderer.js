@@ -85,7 +85,14 @@ export function drawMoshiko(c, f, isPreview = false) {
   const walkCycle = moving ? Math.sin(t * 0.34) : 0;
   const bob = moving ? Math.abs(Math.sin(t * 0.34)) * 3.5 : breath;
   const recoil = f.hitstun > 0 ? -0.18 : 0;
-  const lean = f.scrubberActive ? 0.16 : (f.blocking ? -0.06 : (moving ? 0.07 : recoil));
+  let atkLean = 0;
+  if (f.attack && f.attack.kind === 'light') {
+    atkLean = Math.sin((f.attack.frame / f.attack.total) * Math.PI) * 0.12;
+  } else if (f.attack && f.attack.kind === 'heavy') {
+    const p = f.attack.frame / f.attack.total;
+    atkLean = p < 0.35 ? -0.22 * (p / 0.35) : 0.22 * Math.sin(((p - 0.35) / 0.65) * Math.PI);
+  }
+  const lean = f.scrubberActive ? 0.16 : (f.blocking ? -0.06 : (f.attack ? atkLean : (moving ? 0.07 : recoil)));
 
   c.save();
   c.translate(f.x, f.y);
@@ -435,21 +442,28 @@ export function drawMoshiko(c, f, isPreview = false) {
   c.restore();
 
   let swingAngle = -0.22;
-  let showArc = false;
+  let thrustX = 0;
+  let showLightThrust = false;
+  let showHeavyArc = false;
+  let heavySplash = false;
   if (f.blocking) swingAngle = -1.25;
   else if (f.scrubberActive) swingAngle = 0.28;
   else if (f.attack && f.attack.kind === 'light') {
     const p = f.attack.frame / f.attack.total;
-    swingAngle = Math.sin(p * Math.PI) * 1.48 - 0.25;
-    showArc = p > 0.25 && p < 0.75;
+    thrustX = Math.sin(p * Math.PI) * 26;
+    swingAngle = -1.35;
+    showLightThrust = p > 0.2 && p < 0.85;
   } else if (f.attack && f.attack.kind === 'heavy') {
     const p = f.attack.frame / f.attack.total;
-    swingAngle = Math.sin(p * Math.PI) * 2.25 - 0.85;
-    showArc = p > 0.3 && p < 0.78;
+    swingAngle = p < 0.35
+      ? -0.22 - (p / 0.35) * 1.83
+      : -2.05 + Math.sin(((p - 0.35) / 0.65) * (Math.PI * 0.5)) * 3.0;
+    showHeavyArc = p >= 0.3 && p < 0.85;
+    heavySplash = p >= 0.48 && p < 0.85;
   }
 
   c.save();
-  c.translate(-2, -46);
+  c.translate(-2 + thrustX, -46);
   c.rotate(swingAngle);
 
   c.fillStyle = f.id === 1 ? '#1e293b' : '#312e81';
@@ -507,11 +521,43 @@ export function drawMoshiko(c, f, isPreview = false) {
     c.fillStyle = '#090d16';
     c.fillRect(17, 69, 44, 5);
 
-    if (showArc) {
-      c.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-      c.lineWidth = 7;
+    if (showLightThrust) {
+      c.save();
+      c.strokeStyle = '#e0f2fe';
+      c.lineWidth = 3;
       c.beginPath();
-      c.arc(0, 0, 74, 0.4, 1.55);
+      c.moveTo(26, 78); c.lineTo(26, 110);
+      c.moveTo(39, 76); c.lineTo(39, 118);
+      c.moveTo(52, 78); c.lineTo(52, 110);
+      c.stroke();
+      c.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      c.lineWidth = 5;
+      c.beginPath();
+      c.moveTo(39, 76); c.lineTo(39, 122);
+      c.stroke();
+      c.restore();
+    }
+
+    if (showHeavyArc) {
+      c.strokeStyle = 'rgba(249, 115, 22, 0.85)';
+      c.lineWidth = 11;
+      c.beginPath();
+      c.arc(0, 0, 80, 0.3, 1.65);
+      c.stroke();
+      c.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+      c.lineWidth = 5;
+      c.beginPath();
+      c.arc(0, 0, 74, 0.35, 1.58);
+      c.stroke();
+    }
+
+    if (heavySplash) {
+      c.fillStyle = 'rgba(56, 189, 248, 0.55)';
+      c.beginPath();
+      c.arc(39, 72, 16, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#fde047';
+      c.lineWidth = 2.5;
       c.stroke();
     }
   }
@@ -592,16 +638,18 @@ export function drawMoshiko(c, f, isPreview = false) {
 export function drawSavana(c, f, isPreview = false) {
   const t = isPreview ? state.bgTime : f.animTick;
   let tilt = 0;
+  let lungeX = 0;
   let bounceY = Math.sin(t * 0.24) * 1.1;
 
   if (f.attack && f.attack.kind === 'heavy') {
     const p = f.attack.frame / f.attack.total;
-    tilt = p < 0.45 ? -0.22 * (p / 0.45) : 0.09 * (1 - p);
-    bounceY -= p < 0.45 ? 18 * (p / 0.45) : 0;
+    tilt = p < 0.45 ? -0.34 * (p / 0.45) : 0.14 * Math.sin(((p - 0.45) / 0.55) * Math.PI);
+    bounceY -= p < 0.45 ? 26 * (p / 0.45) : 0;
   } else if (f.attack && f.attack.kind === 'light') {
     const p = f.attack.frame / f.attack.total;
-    tilt = Math.sin(p * Math.PI) * 0.065;
-    bounceY += Math.sin(p * Math.PI) * 3;
+    lungeX = Math.sin(p * Math.PI) * 16;
+    tilt = Math.sin(p * Math.PI) * 0.055;
+    bounceY += Math.sin(p * Math.PI) * 2.5;
   } else if (f.blocking) {
     tilt = 0.055;
     bounceY += 2.5;
@@ -612,9 +660,11 @@ export function drawSavana(c, f, isPreview = false) {
   }
 
   const isTurbo = f.attack && f.attack.kind === 'special';
+  const isSavanaLight = f.attack && f.attack.kind === 'light';
+  const isSavanaHeavy = f.attack && f.attack.kind === 'heavy';
 
   c.save();
-  c.translate(f.x, f.y + bounceY);
+  c.translate(f.x + lungeX * f.facing, f.y + bounceY);
   c.scale(f.facing, 1);
   c.rotate(tilt);
 
@@ -705,7 +755,7 @@ export function drawSavana(c, f, isPreview = false) {
   c.lineWidth = 0.8;
   c.stroke();
 
-  c.fillStyle = isTurbo ? '#ffffff' : '#fef08a';
+  c.fillStyle = (isTurbo || isSavanaLight) ? '#ffffff' : '#fef08a';
   c.fillRect(72, -49, 7.5, 7);
   c.fillStyle = '#f97316';
   c.fillRect(72, -42, 7.5, 4.5);
@@ -879,6 +929,45 @@ export function drawSavana(c, f, isPreview = false) {
     c.restore();
   }
 
+  if (isSavanaLight) {
+    const p = f.attack.frame / f.attack.total;
+    if (p > 0.15 && p < 0.85) {
+      c.strokeStyle = '#e0f2fe';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(96, -34); c.lineTo(128, -34);
+      c.moveTo(98, -24); c.lineTo(136, -24);
+      c.moveTo(94, -15); c.lineTo(122, -15);
+      c.stroke();
+    }
+  }
+
+  if (isSavanaHeavy) {
+    const p = f.attack.frame / f.attack.total;
+    if (p < 0.45) {
+      // Glowing orange hydraulic lift aura under chassis
+      const hydGrad = c.createRadialGradient(35, -8, 4, 35, -8, 48);
+      hydGrad.addColorStop(0, 'rgba(249, 115, 22, 0.75)');
+      hydGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      c.fillStyle = hydGrad;
+      c.beginPath();
+      c.arc(35, -8, 48, 0, Math.PI * 2);
+      c.fill();
+    } else if (p < 0.88) {
+      // Fiery orange-gold ground shockwave bursting from front bumper/wheels
+      c.strokeStyle = '#f97316';
+      c.lineWidth = 7;
+      c.beginPath();
+      c.arc(76, -8, 38, -Math.PI * 0.65, 0.15);
+      c.stroke();
+      c.strokeStyle = '#fde047';
+      c.lineWidth = 3.5;
+      c.beginPath();
+      c.arc(76, -8, 28, -Math.PI * 0.6, 0.1);
+      c.stroke();
+    }
+  }
+
   if (f.blocking) {
     c.strokeStyle = 'rgba(56, 189, 248, 0.85)';
     c.lineWidth = 4;
@@ -903,7 +992,14 @@ export function drawMeni(c, f, isPreview = false) {
   const walkCycle = moving ? Math.sin(t * 0.36) : 0;
   const bob = moving ? Math.abs(Math.sin(t * 0.36)) * 3.5 : breath;
   const recoil = f.hitstun > 0 ? -0.18 : 0;
-  const lean = isPounce ? (f.attack.frame >= 16 ? 0.36 : 0.24) : (f.blocking ? -0.06 : (moving ? 0.09 : recoil));
+  let atkLean = 0;
+  if (f.attack && f.attack.kind === 'light') {
+    atkLean = Math.sin((f.attack.frame / f.attack.total) * Math.PI) * 0.12;
+  } else if (f.attack && f.attack.kind === 'heavy') {
+    const p = f.attack.frame / f.attack.total;
+    atkLean = p < 0.35 ? -0.2 * (p / 0.35) : 0.25 * Math.sin(((p - 0.35) / 0.65) * Math.PI);
+  }
+  const lean = isPounce ? (f.attack.frame >= 16 ? 0.36 : 0.24) : (f.blocking ? -0.06 : (f.attack ? atkLean : (moving ? 0.09 : recoil)));
 
   c.save();
   c.translate(f.x, f.y);
@@ -1189,21 +1285,26 @@ export function drawMeni(c, f, isPreview = false) {
 
   // Front Arm + ספר תנך (Tanakh)
   let swingAngle = -0.15;
-  let showArc = false;
+  let thrustX = 0;
+  let showLightThrust = false;
+  let showHeavyArc = false;
   if (f.blocking) swingAngle = -1.2;
   else if (isPounce) swingAngle = 0.65;
   else if (f.attack && f.attack.kind === 'light') {
     const p = f.attack.frame / f.attack.total;
-    swingAngle = Math.sin(p * Math.PI) * 1.4 - 0.2;
-    showArc = p > 0.25 && p < 0.75;
+    thrustX = Math.sin(p * Math.PI) * 22;
+    swingAngle = 0.05;
+    showLightThrust = p > 0.2 && p < 0.85;
   } else if (f.attack && f.attack.kind === 'heavy') {
     const p = f.attack.frame / f.attack.total;
-    swingAngle = Math.sin(p * Math.PI) * 2.1 - 0.8;
-    showArc = p > 0.3 && p < 0.78;
+    swingAngle = p < 0.35
+      ? -0.15 - (p / 0.35) * 1.85
+      : -2.0 + Math.sin(((p - 0.35) / 0.65) * (Math.PI * 0.5)) * 3.05;
+    showHeavyArc = p >= 0.3 && p < 0.85;
   }
 
   c.save();
-  c.translate(-2, -46);
+  c.translate(-2 + thrustX, -46);
   c.rotate(swingAngle);
 
   // Yellow pajama sleeve with white cuff
@@ -1253,11 +1354,30 @@ export function drawMeni(c, f, isPreview = false) {
   c.fillRect(-2, -3, 4, 2);
   c.restore();
 
-  if (showArc) {
-    c.strokeStyle = 'rgba(250, 204, 21, 0.8)';
-    c.lineWidth = 6;
+  if (showLightThrust) {
+    c.strokeStyle = '#fef9c3';
+    c.lineWidth = 2.8;
     c.beginPath();
-    c.arc(0, 0, 56, -0.3, 1.1);
+    c.moveTo(52, -12); c.lineTo(76, -12);
+    c.moveTo(55, -2); c.lineTo(84, -2);
+    c.moveTo(52, 8); c.lineTo(74, 8);
+    c.stroke();
+  }
+
+  if (showHeavyArc) {
+    c.fillStyle = 'rgba(250, 204, 21, 0.38)';
+    c.beginPath();
+    c.arc(41, -4, 19, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = 'rgba(249, 115, 22, 0.88)';
+    c.lineWidth = 10;
+    c.beginPath();
+    c.arc(0, 0, 68, -0.45, 1.35);
+    c.stroke();
+    c.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+    c.lineWidth = 4.5;
+    c.beginPath();
+    c.arc(0, 0, 62, -0.35, 1.25);
     c.stroke();
   }
 
@@ -1295,7 +1415,14 @@ export function drawKobi(c, f, isPreview = false) {
   const walkCycle = moving ? Math.sin(t * 0.34) : 0;
   const bob = moving ? Math.abs(Math.sin(t * 0.34)) * 3.5 : breath;
   const recoil = f.hitstun > 0 ? -0.18 : 0;
-  const lean = (f.attack && f.attack.kind === 'special') ? 0.22 : (f.blocking ? -0.06 : (moving ? 0.08 : recoil));
+  let atkLean = 0;
+  if (f.attack && f.attack.kind === 'light') {
+    atkLean = Math.sin((f.attack.frame / f.attack.total) * Math.PI) * 0.12;
+  } else if (f.attack && f.attack.kind === 'heavy') {
+    const p = f.attack.frame / f.attack.total;
+    atkLean = p < 0.35 ? -0.22 * (p / 0.35) : 0.26 * Math.sin(((p - 0.35) / 0.65) * Math.PI);
+  }
+  const lean = (f.attack && f.attack.kind === 'special') ? 0.22 : (f.blocking ? -0.06 : (f.attack ? atkLean : (moving ? 0.08 : recoil)));
 
   c.save();
   c.translate(f.x, f.y);
@@ -1526,23 +1653,29 @@ export function drawKobi(c, f, isPreview = false) {
 
   // Front Muscular Arm & Punch
   let swingAngle = -0.25;
-  let showArc = false;
+  let thrustX = 0;
+  let showLightThrust = false;
+  let showHeavyArc = false;
+  let showSpecialArc = false;
   if (f.blocking) swingAngle = -1.25;
   else if (f.attack && f.attack.kind === 'special') {
     swingAngle = 0.25;
-    showArc = true;
+    showSpecialArc = true;
   } else if (f.attack && f.attack.kind === 'light') {
     const p = f.attack.frame / f.attack.total;
-    swingAngle = Math.sin(p * Math.PI) * 1.45 - 0.25;
-    showArc = p > 0.25 && p < 0.75;
+    thrustX = Math.sin(p * Math.PI) * 24;
+    swingAngle = 0;
+    showLightThrust = p > 0.2 && p < 0.85;
   } else if (f.attack && f.attack.kind === 'heavy') {
     const p = f.attack.frame / f.attack.total;
-    swingAngle = Math.sin(p * Math.PI) * 2.2 - 0.85;
-    showArc = p > 0.3 && p < 0.78;
+    swingAngle = p < 0.35
+      ? -0.25 - (p / 0.35) * 1.75
+      : -2.0 + Math.sin(((p - 0.35) / 0.65) * (Math.PI * 0.5)) * 2.9;
+    showHeavyArc = p >= 0.3 && p < 0.85;
   }
 
   c.save();
-  c.translate(-2, -46);
+  c.translate(-2 + thrustX, -46);
   c.rotate(swingAngle);
 
   // Rolled-up white sleeve
@@ -1566,11 +1699,43 @@ export function drawKobi(c, f, isPreview = false) {
   c.arc(40, 0, 6.2, 0, Math.PI * 2);
   c.fill();
 
-  if (showArc) {
-    c.strokeStyle = 'rgba(250, 204, 21, 0.8)';
-    c.lineWidth = 6.5;
+  if (showLightThrust) {
+    c.strokeStyle = '#e0f2fe';
+    c.lineWidth = 2.8;
     c.beginPath();
-    c.arc(0, 0, 52, -0.35, 1.15);
+    c.moveTo(46, -8); c.lineTo(70, -8);
+    c.moveTo(48, 0); c.lineTo(76, 0);
+    c.moveTo(46, 8); c.lineTo(68, 8);
+    c.stroke();
+  }
+
+  if (showHeavyArc) {
+    const fistGlow = c.createRadialGradient(40, 0, 2, 40, 0, 20);
+    fistGlow.addColorStop(0, 'rgba(250, 204, 21, 0.9)');
+    fistGlow.addColorStop(0.5, 'rgba(239, 68, 68, 0.65)');
+    fistGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    c.fillStyle = fistGlow;
+    c.beginPath();
+    c.arc(40, 0, 20, 0, Math.PI * 2);
+    c.fill();
+
+    c.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+    c.lineWidth = 11;
+    c.beginPath();
+    c.arc(0, 0, 66, -0.45, 1.35);
+    c.stroke();
+    c.strokeStyle = 'rgba(250, 204, 21, 0.92)';
+    c.lineWidth = 5;
+    c.beginPath();
+    c.arc(0, 0, 60, -0.35, 1.25);
+    c.stroke();
+  }
+
+  if (showSpecialArc) {
+    c.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+    c.lineWidth = 7;
+    c.beginPath();
+    c.arc(0, 0, 56, -0.4, 1.2);
     c.stroke();
   }
 
